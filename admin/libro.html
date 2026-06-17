@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del libro - Biblioteca</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+        }
+
+        nav {
+            background: #4a90d9;
+            padding: 1rem 2rem;
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        .salir {
+            margin-left: auto;
+            background: #c0392b;
+            padding: 0.4rem 0.9rem;
+            border-radius: 4px;
+        }
+
+        .contenido {
+            padding: 2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 1.5rem;
+        }
+
+        .campo {
+            margin-bottom: 1rem;
+        }
+
+        .campo span {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .disponible {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .no-disponible {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #c0392b;
+            font-size: 1.1rem;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 1.2rem;
+            color: #4a90d9;
+            text-decoration: none;
+        }
+
+        .volver:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="/libros">📚 Libros</a>
+        <a href="/procedimiento">⚙️ Procedimiento</a>
+        <a href="/cerrar-sesion" class="salir">Cerrar sesión</a>
+    </nav>
+
+    <div class="contenido">
+
+        <h1>Detalle del libro</h1>
+
+        <div class="card" id="detalle-libro"></div>
+
+        <a class="volver" href="/libros">
+            ← Volver al listado
+        </a>
+
+    </div>
+
+    <script>
+
+        const libros = [
+            {
+                id: 1,
+                titulo: "Clean Code",
+                autor: "Robert C. Martin",
+                genero: "Programación",
+                paginas: 464,
+                disponible: true
+            },
+            {
+                id: 2,
+                titulo: "El Hobbit",
+                autor: "J.R.R. Tolkien",
+                genero: "Fantasía",
+                paginas: 310,
+                disponible: false
+            }
+        ]
+
+        const params = new URLSearchParams(window.location.search)
+        const id = Number(params.get('id'))
+
+        const libro = libros.find(l => l.id === id)
+
+        const detalle = document.getElementById('detalle-libro')
+
+        if (!libro) {
+
+            detalle.innerHTML = `
+                <p class="error">
+                    Libro no encontrado
+                </p>
+            `
+
+        } else {
+
+            detalle.innerHTML = `
+                <div class="campo">
+                    <span>ID:</span> ${libro.id}
+                </div>
+
+                <div class="campo">
+                    <span>Título:</span> ${libro.titulo}
+                </div>
+
+                <div class="campo">
+                    <span>Autor:</span> ${libro.autor}
+                </div>
+
+                <div class="campo">
+                    <span>Género:</span> ${libro.genero}
+                </div>
+
+                <div class="campo">
+                    <span>Páginas:</span> ${libro.paginas}
+                </div>
+
+                <div class="campo">
+                    <span>Disponible:</span>
+
+                    <span class="${libro.disponible ? 'disponible' : 'no-disponible'}">
+                        ${libro.disponible ? 'Sí' : 'No'}
+                    </span>
+                </div>
+            `
+        }
+
+    </script>
+
+</body>
+</html>

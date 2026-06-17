@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Libros - Biblioteca</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+        }
+
+        nav {
+            background: #4a90d9;
+            padding: 1rem 2rem;
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        .salir {
+            margin-left: auto;
+            background: #c0392b;
+            padding: 0.4rem 0.9rem;
+            border-radius: 4px;
+        }
+
+        .contenido {
+            padding: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        th {
+            background: #4a90d9;
+            color: white;
+            padding: 0.8rem 1rem;
+            text-align: left;
+        }
+
+        td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #f7f9fc;
+        }
+
+        a.ver {
+            color: #4a90d9;
+            text-decoration: none;
+        }
+
+        a.ver:hover {
+            text-decoration: underline;
+        }
+
+        .disponible {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .no-disponible {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="/libros.html">Libros</a>
+        <a href="/procedimiento">⚙️ Procedimiento</a>
+        <a href="/cerrar-sesion" class="salir">Cerrar sesión</a>
+    </nav>
+
+    <div class="contenido">
+        <h1>Listado de libros</h1>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Título</th>
+                    <th>Autor</th>
+                    <th>Género</th>
+                    <th>Páginas</th>
+                    <th>Disponible</th>
+                    <th>Detalle</th>
+                </tr>
+            </thead>
+
+            <tbody id="tabla-libros">
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+
+        const libros = [
+            {
+                id: 1,
+                titulo: "Clean Code",
+                autor: "Robert C. Martin",
+                genero: "Programación",
+                paginas: 464,
+                disponible: true
+            },
+            {
+                id: 2,
+                titulo: "El Hobbit",
+                autor: "J.R.R. Tolkien",
+                genero: "Fantasía",
+                paginas: 310,
+                disponible: false
+            }
+        ]
+
+        const tabla = document.getElementById('tabla-libros')
+
+        libros.forEach(libro => {
+
+            tabla.innerHTML += `
+                <tr>
+                    <td>${libro.id}</td>
+                    <td>${libro.titulo}</td>
+                    <td>${libro.autor}</td>
+                    <td>${libro.genero}</td>
+                    <td>${libro.paginas}</td>
+
+                    <td class="${libro.disponible ? 'disponible' : 'no-disponible'}">
+                        ${libro.disponible ? 'Sí' : 'No'}
+                    </td>
+
+                    <td>
+                        <a class="ver" href="/libro?id=${libro.id}">
+                            Ver
+                        </a>
+                    </td>
+                </tr>
+            `
+        })
+
+    </script>
+
+</body>
+</html>

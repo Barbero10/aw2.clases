@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procedimiento - Biblioteca</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f0f2f5; }
+        nav {
+            background: #4a90d9;
+            padding: 1rem 2rem;
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        nav a { color: white; text-decoration: none; font-size: 0.95rem; }
+        nav a:hover { text-decoration: underline; }
+        .salir { margin-left: auto; background: #c0392b; padding: 0.4rem 0.9rem; border-radius: 4px; }
+        .contenido { padding: 2rem; max-width: 700px; margin: 0 auto; }
+        h1 { margin-bottom: 0.5rem; color: #333; }
+        .descripcion {
+            color: #666;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+            background: white;
+            padding: 1rem;
+            border-radius: 6px;
+            border-left: 4px solid #4a90d9;
+        }
+        button {
+            padding: 0.8rem 2rem;
+            background: #4a90d9;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+        }
+        button:hover { background: #357abd; }
+        button:disabled { background: #aaa; cursor: not-allowed; }
+        #resultado {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 1.5rem;
+            display: none;
+        }
+        #resultado h2 { margin-bottom: 1rem; color: #333; }
+        #resultado.exito { border-left: 4px solid #27ae60; }
+        #resultado.error { border-left: 4px solid #e74c3c; }
+        pre {
+            background: #f7f9fc;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        .estado { font-weight: bold; margin-bottom: 0.8rem; }
+        .estado.ok { color: #27ae60; }
+        .estado.err { color: #e74c3c; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/libros">📚 Libros</a>
+        <a href="/procedimiento">⚙️ Procedimiento</a>
+        <a href="/cerrar-sesion" class="salir">Cerrar sesión</a>
+    </nav>
+
+    <div class="contenido">
+        <h1>Análisis de biblioteca</h1>
+
+        <!-- Explicación del procedimiento para el usuario -->
+        <div class="descripcion">
+            <strong>¿Qué hace este procedimiento?</strong><br>
+            Ejecuta un análisis general sobre la colección de libros de la biblioteca.
+            Calcula estadísticas como el total de páginas, la cantidad de libros por género,
+            el promedio de páginas, y clasifica cada libro según su extensión en
+            <em>Lectura corta</em>, <em>Lectura media</em> o <em>Lectura extensa</em>.
+        </div>
+
+        <!-- Botón que dispara la petición AJAX al endpoint protegido -->
+        <button id="btnEjecutar" onclick="ejecutarProcedimiento()">
+            ▶ Ejecutar análisis
+        </button>
+
+        <!-- Contenedor donde se muestran los resultados -->
+        <div id="resultado">
+            <h2>Resultado</h2>
+            <div id="estado" class="estado"></div>
+            <pre id="datos"></pre>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Realiza una petición fetch al endpoint del procedimiento.
+         * La cookie con el JWT se envía automáticamente con credentials: 'include'.
+         * Muestra el resultado en pantalla o un mensaje de error si falla.
+         */
+        async function ejecutarProcedimiento() {
+            const btn = document.getElementById('btnEjecutar');
+            const contenedor = document.getElementById('resultado');
+            const estado = document.getElementById('estado');
+            const datos = document.getElementById('datos');
+
+            // Deshabilitamos el botón mientras se procesa
+            btn.disabled = true;
+            btn.textContent = 'Ejecutando...';
+
+            try {
+                // Hacemos la petición al endpoint — la cookie se envía automáticamente
+                const respuesta = await fetch('/generar-resumen-biblioteca', {
+                    credentials: 'include'
+                });
+
+                const json = await respuesta.json();
+
+                // Mostramos el contenedor de resultados
+                contenedor.style.display = 'block';
+
+                if (respuesta.ok) {
+                    // Éxito: mostramos los datos formateados
+                    contenedor.className = 'exito';
+                    estado.className = 'estado ok';
+                    estado.textContent = '✔ Procedimiento ejecutado correctamente';
+                    datos.textContent = JSON.stringify(json, null, 2);
+                } else {
+                    // El servidor respondió con error (ej. 401 si el token expiró)
+                    contenedor.className = 'error';
+                    estado.className = 'estado err';
+                    estado.textContent = '✘ El procedimiento falló';
+                    datos.textContent = JSON.stringify(json, null, 2);
+                }
+
+            } catch (error) {
+                // Error de red u otro error inesperado
+                contenedor.style.display = 'block';
+                contenedor.className = 'error';
+                estado.className = 'estado err';
+                estado.textContent = '✘ Error de conexión';
+                datos.textContent = error.message;
+            }
+
+            // Rehabilitamos el botón
+            btn.disabled = false;
+            btn.textContent = '▶ Ejecutar análisis';
+        }
+    </script>
+</body>
+</html>
